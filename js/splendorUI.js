@@ -548,7 +548,8 @@ Splendor.Game = (function() {
         }
         
         var canBuy = Splendor.Rules.canBuyCard(card);
-        infoEl.textContent = '[' + (tier === 'tier1' ? '1' : tier === 'tier2' ? '2' : '3') + '级] 消耗：' + costList.join('+') + (card.points > 0 ? ' | 声望:' + card.points : '');
+        var tierLabel = selectedCard.tier === 'tier1' ? '1' : selectedCard.tier === 'tier2' ? '2' : '3';
+        infoEl.textContent = '[' + tierLabel + '级] 消耗：' + costList.join('+') + (card.points > 0 ? ' | 声望:' + card.points : '');
         
         panel.classList.remove('hidden');
         gemPanel.classList.add('hidden');
