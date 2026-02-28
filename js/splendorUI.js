@@ -45,10 +45,10 @@ Splendor.UI = (function() {
 
     function bindEvents() {
         document.getElementById('btnSinglePlayer').onclick = function() {
-            startGame('single');
+            if (Splendor.Game) Splendor.Game.start('single');
         };
         document.getElementById('btnTwoPlayer').onclick = function() {
-            startGame('two');
+            if (Splendor.Game) Splendor.Game.start('two');
         };
         document.getElementById('btnSkin').onclick = function() {
             showScreen('skinScreen');
