@@ -354,7 +354,8 @@ input:checked + .slider:before { transform: translateX(24px); }
     display: flex;
     gap: 10px;
     overflow-x: auto;
-    padding: 5px;
+    overflow-y: visible;
+    padding: 10px 5px;
 }
 .noble-card {
     width: 100px;
@@ -434,23 +435,27 @@ input:checked + .slider:before { transform: translateX(24px); }
 .noble-card .tooltip {
     visibility: hidden;
     position: absolute;
-    bottom: 100%;
+    top: 100%;
     left: 50%;
-    transform: translateX(-50%);
+    transform: translateX(-50%) translateY(5px);
     background: rgba(0,0,0,0.95);
     color: #fff;
     padding: 8px 12px;
     border-radius: 6px;
     font-size: 11px;
-    white-space: nowrap;
-    z-index: 100;
+    white-space: normal;
+    min-width: 150px;
+    max-width: 250px;
+    z-index: 1000;
     box-shadow: 0 4px 20px rgba(0,0,0,0.5);
     opacity: 0;
-    transition: opacity 0.3s;
+    transition: all 0.2s;
+    pointer-events: none;
 }
 .noble-card:hover .tooltip {
     visibility: visible;
     opacity: 1;
+    transform: translateX(-50%) translateY(10px);
 }
 
 /* 开发卡 */
