@@ -74,6 +74,17 @@ Splendor.UI = (function() {
             if (Splendor.Game) Splendor.Game.returnGemsMode();
         };
 
+        // 卡牌操作按钮
+        document.getElementById('btnBuyCard').onclick = function() {
+            if (Splendor.Game) Splendor.Game.buyCard();
+        };
+        document.getElementById('btnReserveCard').onclick = function() {
+            if (Splendor.Game) Splendor.Game.reserveCard();
+        };
+        document.getElementById('btnCancelCard').onclick = function() {
+            if (Splendor.Game) Splendor.Game.cancelCardSelect();
+        };
+
         // 宝石槽点击事件（用于拿 2 个相同）
         document.querySelectorAll('.gem-slot').forEach(function(slot) {
             slot.onclick = function() {
@@ -501,6 +512,7 @@ Splendor.Game = (function() {
         selectedCard = null;
         returnGemsActive = false;
         takeTwoSameActive = false;
+        hideCardActionPanel();
     }
 
     function isPlayerTurn() {
@@ -510,24 +522,62 @@ Splendor.Game = (function() {
 
     function selectCard(tier, index) {
         if (!isPlayerTurn()) return;
-        
+
         var card = gameState.cards[tier][index];
         if (!card) return;
-        
+
         selectedCard = { tier: tier, index: index, card: card };
         
-        if (Splendor.Rules.canBuyCard(card)) {
-            Splendor.UI.showToast('点击购买或预留');
-        } else {
-            Splendor.UI.showToast('宝石不足，可预留');
+        // 显示卡牌操作面板
+        showCardActionPanel(card);
+    }
+
+    function showCardActionPanel(card) {
+        var panel = document.getElementById('cardActionPanel');
+        var gemPanel = document.querySelector('.gem-action-panel');
+        var infoEl = document.getElementById('selectedCardInfo');
+        
+        if (!panel || !gemPanel || !infoEl) return;
+        
+        var costList = [];
+        var colorLabels = { red: '红', blue: '蓝', green: '绿', white: '白', black: '黑' };
+        for (var color in card.cost) {
+            if (card.cost[color] > 0) {
+                costList.push(colorLabels[color] + card.cost[color]);
+            }
         }
+        
+        var canBuy = Splendor.Rules.canBuyCard(card);
+        infoEl.textContent = '[' + (tier === 'tier1' ? '1' : tier === 'tier2' ? '2' : '3') + '级] 消耗：' + costList.join('+') + (card.points > 0 ? ' | 声望:' + card.points : '');
+        
+        panel.classList.remove('hidden');
+        gemPanel.classList.add('hidden');
+        
+        // 设置按钮状态
+        document.getElementById('btnBuyCard').disabled = !canBuy;
+    }
+
+    function hideCardActionPanel() {
+        var panel = document.getElementById('cardActionPanel');
+        var gemPanel = document.querySelector('.gem-action-panel');
+        
+        if (!panel || !gemPanel) return;
+        
+        panel.classList.add('hidden');
+        gemPanel.classList.remove('hidden');
+        selectedCard = null;
+    }
+
+    function cancelCardSelect() {
+        hideCardActionPanel();
     }
 
     function buyCard() {
         if (!isPlayerTurn() || !selectedCard) return;
-        
+
         var result = Splendor.Rules.buyCard(selectedCard.tier, selectedCard.index, false);
         if (result.success) {
+            hideCardActionPanel();
             handleActionResult(result);
         } else {
             Splendor.UI.showToast(result.message);
@@ -536,9 +586,10 @@ Splendor.Game = (function() {
 
     function reserveCard() {
         if (!isPlayerTurn() || !selectedCard) return;
-        
+
         var result = Splendor.Rules.reserveCard(selectedCard.tier, selectedCard.index);
         if (result.success) {
+            hideCardActionPanel();
             handleActionResult(result);
         } else {
             Splendor.UI.showToast(result.message);
@@ -737,6 +788,7 @@ Splendor.Game = (function() {
         selectCard: selectCard,
         buyCard: buyCard,
         reserveCard: reserveCard,
+        cancelCardSelect: cancelCardSelect,
         takeThreeDifferent: takeThreeDifferent,
         takeTwoSameMode: takeTwoSameMode,
         selectGemForTwoSame: selectGemForTwoSame,

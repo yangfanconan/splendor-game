@@ -150,6 +150,18 @@
 
             <!-- 操作按钮 -->
             <div class="action-bar">
+                <div id="cardActionPanel" class="card-action-panel hidden">
+                    <span id="selectedCardInfo" class="card-info"></span>
+                    <button id="btnBuyCard" class="action-btn small">购买</button>
+                    <button id="btnReserveCard" class="action-btn small">预留</button>
+                    <button id="btnCancelCard" class="action-btn small cancel">取消</button>
+                </div>
+                <div id="gemActionPanel" class="gem-action-panel">
+                    <button id="btnTake3Different" class="action-btn small">拿 3 个不同</button>
+                    <button id="btnTake2Same" class="action-btn small">拿 2 个相同</button>
+                    <button id="btnTakeGold" class="action-btn small">拿黄金</button>
+                    <button id="btnReturnGems" class="action-btn small return">归还宝石</button>
+                </div>
                 <button id="btnEndTurn" class="action-btn">结束回合</button>
                 <button id="btnMenu" class="action-btn">菜单</button>
             </div>
@@ -288,10 +300,10 @@
     </div>
 
     <!-- 脚本引入 -->
-    <script src="js/splendorRules.js?v=2026022802"></script>
-    <script src="js/splendorUI.js?v=2026022802"></script>
-    <script src="js/splendorAI.js?v=2026022802"></script>
-    <script src="js/splendorScore.js?v=2026022802"></script>
+    <script src="js/splendorRules.js?v=2026022803"></script>
+    <script src="js/splendorUI.js?v=2026022803"></script>
+    <script src="js/splendorAI.js?v=2026022803"></script>
+    <script src="js/splendorScore.js?v=2026022803"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             try {

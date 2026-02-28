@@ -706,13 +706,43 @@ input:checked + .slider:before { transform: translateX(24px); }
 .action-bar {
     display: flex;
     justify-content: center;
+    align-items: center;
     gap: 15px;
     padding: 10px;
     margin-top: 10px;
+    flex-wrap: wrap;
 }
 .action-bar .action-btn {
     width: 120px;
     height: var(--btn-h);
+}
+.card-action-panel {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-panel);
+    padding: 10px 20px;
+    border-radius: 25px;
+    border: 2px solid var(--accent);
+}
+.card-action-panel.hidden {
+    display: none;
+}
+.gem-action-panel {
+    display: flex;
+    gap: 10px;
+}
+.gem-action-panel.hidden {
+    display: none;
+}
+.card-info {
+    color: var(--text-primary);
+    font-weight: bold;
+    margin-right: 10px;
+}
+.action-btn.cancel {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
 }
 
 /* ===== 提示消息 ===== */
