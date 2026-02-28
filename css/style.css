@@ -331,9 +331,10 @@ input:checked + .slider:before { transform: translateX(24px); }
     padding: 5px;
 }
 .noble-card {
-    width: 90px;
-    height: 100px;
-    background: linear-gradient(135deg, #f5e6d3, #d4c4a8);
+    width: 100px;
+    height: 110px;
+    background: linear-gradient(135deg, rgba(245,230,211,0.95), rgba(212,196,168,0.95));
+    border: 2px solid rgba(212,175,55,0.5);
     border-radius: var(--card-radius);
     padding: 8px;
     display: flex;
@@ -343,19 +344,88 @@ input:checked + .slider:before { transform: translateX(24px); }
     transition: var(--transition);
     flex-shrink: 0;
     color: #333;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
 }
-.noble-card:hover { transform: translateY(-5px); }
+.noble-card:hover { 
+    transform: translateY(-5px);
+    border-color: var(--gold);
+    box-shadow: 0 6px 20px rgba(212,175,55,0.4);
+}
 .noble-card.achieved {
     box-shadow: 0 0 20px var(--gold);
     animation: nobleGlow 1s infinite;
+    border-color: var(--gold);
 }
 @keyframes nobleGlow {
     0%, 100% { box-shadow: 0 0 20px var(--gold); }
     50% { box-shadow: 0 0 35px var(--gold); }
 }
-.noble-icon { font-size: 32px; margin-bottom: 5px; }
-.noble-requirement { font-size: 12px; display: flex; gap: 3px; }
-.noble-points { font-size: 16px; font-weight: bold; color: var(--accent); }
+.noble-header {
+    font-size: 11px;
+    font-weight: bold;
+    color: #8b7355;
+    margin-bottom: 5px;
+}
+.noble-label {
+    background: rgba(212,175,55,0.3);
+    padding: 1px 6px;
+    border-radius: 4px;
+}
+.gem-req-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 20px;
+}
+.gem-icon {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    display: inline-block;
+    box-shadow: inset -2px -2px 4px rgba(0,0,0,0.3);
+}
+.gem-icon.red { background: var(--red); }
+.gem-icon.blue { background: var(--blue); }
+.gem-icon.green { background: var(--green); }
+.gem-icon.white { background: var(--white); }
+.gem-icon.black { background: var(--black); }
+.gem-req-num {
+    font-size: 10px;
+    font-weight: bold;
+    margin-top: 1px;
+}
+.noble-requirement {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 5px;
+}
+.noble-points {
+    font-size: 14px;
+    font-weight: bold;
+    color: #8b7355;
+}
+
+/* 贵族卡悬浮提示 */
+.noble-card .tooltip {
+    visibility: hidden;
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.95);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    white-space: nowrap;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+.noble-card:hover .tooltip {
+    visibility: visible;
+    opacity: 1;
+}
 
 /* 开发卡 */
 .development-cards {

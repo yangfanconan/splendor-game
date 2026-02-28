@@ -221,17 +221,23 @@ Splendor.UI = (function() {
     function createNobleElement(noble) {
         var el = document.createElement('div');
         el.className = 'noble-card' + (noble.achieved ? ' achieved' : '');
-        
+
         var reqHtml = '';
+        var reqList = [];
+        var colorLabels = { red: '红', blue: '蓝', green: '绿', white: '白', black: '黑' };
         for (var color in noble.require) {
-            reqHtml += '<span class="gem-icon ' + color + '">◆</span>';
+            reqHtml += '<div class="gem-req-item"><span class="gem-icon ' + color + '"></span><span class="gem-req-num">' + noble.require[color] + '</span></div>';
+            reqList.push(colorLabels[color] + noble.require[color]);
         }
         
-        el.innerHTML = 
-            '<div class="noble-icon">👑</div>' +
+        var tooltipText = '贵族卡 | 需要：' + reqList.join('+') + '张对应卡牌 | 声望：' + noble.points;
+
+        el.innerHTML =
+            '<div class="noble-header">👑 <span class="noble-label">贵族</span></div>' +
             '<div class="noble-requirement">' + reqHtml + '</div>' +
-            '<div class="noble-points">⭐' + noble.points + '</div>';
-        
+            '<div class="noble-points">⭐ ' + noble.points + '</div>' +
+            '<div class="tooltip">' + tooltipText + '</div>';
+
         return el;
     }
 
