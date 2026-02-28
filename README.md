@@ -8,6 +8,8 @@
 
 A feature-rich cross-platform Splendor board game built with HTML5, CSS3, and vanilla JavaScript. Play directly in your browser or package as an Android APK.
 
+![Splendor Preview](docs/preview.png)
+
 ## ✨ Features
 
 ### 🎮 Game Modes
@@ -119,7 +121,7 @@ splendor-game/
 
 | Metric | Target | Actual |
 |--------|--------|--------|
-| Code Size | ≤200KB | ~90KB |
+| Code Size | ≤200KB | ~100KB |
 | Gem Render | ≤200ms | ~50ms |
 | AI Response | ≤1s | ~800ms |
 | Memory | ≤120MB | ~70MB |
@@ -145,6 +147,7 @@ splendor-game/
 - ✅ AI opponent
 - ✅ Classic & Minimal themes
 - ✅ Statistics tracking
+- ✅ Player cards preview
 
 ## 📄 License
 
@@ -273,7 +276,7 @@ splendor-game/
 
 | 指标 | 目标 | 实际 |
 |------|------|------|
-| 代码体积 | ≤200KB | ~90KB |
+| 代码体积 | ≤200KB | ~100KB |
 | 宝石渲染 | ≤200ms | ~50ms |
 | AI 响应 | ≤1s | ~800ms |
 | 内存占用 | ≤120MB | ~70MB |
@@ -299,7 +302,18 @@ splendor-game/
 - ✅ AI 对手
 - ✅ 经典/极简主题
 - ✅ 数据统计系统
+- ✅ 玩家卡牌预览
 
 ## 📄 许可证
 
 MIT 许可证
+
+---
+
+<div align="center">
+
+**Made with ❤️ for Splendor lovers everywhere**
+
+[⬆ Back to top](#-splendor-璀璨宝石---cross-platform)
+
+</div>
