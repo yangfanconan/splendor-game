@@ -739,6 +739,7 @@ Splendor.Game = (function() {
         reserveCard: reserveCard,
         takeThreeDifferent: takeThreeDifferent,
         takeTwoSameMode: takeTwoSameMode,
+        selectGemForTwoSame: selectGemForTwoSame,
         takeTwoSame: takeTwoSame,
         takeGold: takeGold,
         returnGemsMode: returnGemsMode,
