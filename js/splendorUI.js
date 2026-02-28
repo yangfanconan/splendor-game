@@ -78,12 +78,10 @@ Splendor.UI = (function() {
         document.querySelectorAll('.gem-slot').forEach(function(slot) {
             slot.onclick = function() {
                 var color = this.getAttribute('data-gem');
-                console.log('[Gem Slot Clicked] color:', color, 'takeTwoSameActive:', Splendor.Game ? Splendor.Game.takeTwoSameActive : 'Game not loaded');
-                if (Splendor.Game && Splendor.Game.takeTwoSameActive) {
-                    console.log('[Gem Slot] Calling selectGemForTwoSame:', color);
+                console.log('[Gem Slot Clicked] color:', color);
+                // 直接调用，让 selectGemForTwoSame 内部检查状态
+                if (Splendor.Game) {
                     Splendor.Game.selectGemForTwoSame(color);
-                } else {
-                    console.log('[Gem Slot] Condition not met');
                 }
             };
         });
