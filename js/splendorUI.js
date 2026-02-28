@@ -254,13 +254,24 @@ Splendor.UI = (function() {
 
         var costHtml = '';
         var costLabels = { red: '红', blue: '蓝', green: '绿', white: '白', black: '黑' };
+        var costList = [];
         for (var color in card.cost) {
             if (card.cost[color] > 0) {
                 costHtml += '<div class="cost-item"><span class="cost-gem ' + color + '"></span><span class="cost-num">' + card.cost[color] + '</span></div>';
+                costList.push(costLabels[color] + card.cost[color]);
             }
         }
 
         var bonusLabels = { red: '红', blue: '蓝', green: '绿', white: '白', black: '黑' };
+        var tierNames = { tier1: '一级', tier2: '二级', tier3: '三级' };
+        
+        // 生成提示文字
+        var tooltipText = tierNames[tier] + '卡 | 消耗：' + costList.join('+');
+        if (card.points > 0) {
+            tooltipText += ' | 声望：' + card.points;
+        } else {
+            tooltipText += ' | 奖励：+' + bonusLabels[card.bonus];
+        }
         
         el.innerHTML =
             '<div class="card-header">' +
@@ -271,7 +282,8 @@ Splendor.UI = (function() {
             '<div class="card-footer">' +
                 '<span class="card-points">' + (card.points > 0 ? card.points : '') + '</span>' +
                 '<span class="card-bonus-label">' + (card.points > 0 ? '声望' : '+' + bonusLabels[card.bonus]) + '</span>' +
-            '</div>';
+            '</div>' +
+            '<div class="tooltip">' + tooltipText + '</div>';
 
         el.onclick = function() {
             if (Splendor.Game) Splendor.Game.selectCard(tier, index);
