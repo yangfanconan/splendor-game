@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1a472a">
+    <meta name="description" content="跨平台璀璨宝石 Splendor 游戏">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="orientation" content="landscape">
+    <title>Splendor 璀璨宝石</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- 加载界面 -->
+        <div id="loadingScreen" class="screen active">
+            <div class="loading-content">
+                <div class="game-logo">SPLendor</div>
+                <div class="loading-bar"><div class="loading-progress"></div></div>
+                <p class="loading-text">加载中...</p>
+            </div>
+        </div>
+
+        <!-- 主菜单 -->
+        <div id="menuScreen" class="screen">
+            <div class="menu-content">
+                <h1 class="game-title">SPLendor</h1>
+                <p class="game-subtitle">璀璨宝石</p>
+                <div class="menu-buttons">
+                    <button id="btnSinglePlayer" class="menu-btn primary">单人模式</button>
+                    <button id="btnTwoPlayer" class="menu-btn">双人同屏</button>
+                    <button id="btnSkin" class="menu-btn">皮肤</button>
+                    <button id="btnRecords" class="menu-btn">战绩</button>
+                    <button id="btnHelp" class="menu-btn">帮助</button>
+                </div>
+                <div class="theme-toggle">
+                    <span>经典</span>
+                    <label class="switch">
+                        <input type="checkbox" id="themeSwitch">
+                        <span class="slider"></span>
+                    </label>
+                    <span>极简</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 游戏界面 -->
+        <div id="gameScreen" class="screen landscape">
+            <!-- 顶部信息栏 -->
+            <div class="top-bar">
+                <div class="player-info" id="opponentInfo">
+                    <span class="player-name">AI</span>
+                    <span class="prestige-points">⭐ <span id="opponentPrestige">0</span></span>
+                    <span class="card-count">📦 <span id="opponentCards">0</span></span>
+                    <span class="noble-count">👑 <span id="opponentNobles">0</span></span>
+                </div>
+                <div class="game-info">
+                    <span id="roundIndicator">回合：1</span>
+                    <span id="currentPlayerIndicator">当前：玩家</span>
+                </div>
+                <div class="player-info" id="playerInfo">
+                    <span class="player-name">玩家</span>
+                    <span class="prestige-points">⭐ <span id="playerPrestige">0</span>/15</span>
+                    <span class="card-count">📦 <span id="playerCards">0</span></span>
+                    <span class="noble-count">👑 <span id="playerNobles">0</span></span>
+                </div>
+            </div>
+
+            <!-- 游戏主区域 -->
+            <div class="game-area">
+                <!-- 左侧：宝石区 -->
+                <div class="gem-bank" id="gemBank">
+                    <h3 class="section-title">宝石</h3>
+                    <div class="gems-container">
+                        <div class="gem-slot" data-gem="red">
+                            <div class="gem red"></div>
+                            <span class="gem-count" id="gemRed">7</span>
+                        </div>
+                        <div class="gem-slot" data-gem="blue">
+                            <div class="gem blue"></div>
+                            <span class="gem-count" id="gemBlue">7</span>
+                        </div>
+                        <div class="gem-slot" data-gem="green">
+                            <div class="gem green"></div>
+                            <span class="gem-count" id="gemGreen">7</span>
+                        </div>
+                        <div class="gem-slot" data-gem="white">
+                            <div class="gem white"></div>
+                            <span class="gem-count" id="gemWhite">7</span>
+                        </div>
+                        <div class="gem-slot" data-gem="black">
+                            <div class="gem black"></div>
+                            <span class="gem-count" id="gemBlack">7</span>
+                        </div>
+                        <div class="gem-slot" data-gem="gold">
+                            <div class="gem gold"></div>
+                            <span class="gem-count" id="gemGold">5</span>
+                        </div>
+                    </div>
+                    <div class="gem-actions">
+                        <button id="btnTake3Different" class="action-btn small">拿 3 个不同</button>
+                        <button id="btnTake2Same" class="action-btn small">拿 2 个相同</button>
+                        <button id="btnTakeGold" class="action-btn small">拿黄金</button>
+                        <button id="btnReturnGems" class="action-btn small return">归还宝石</button>
+                    </div>
+                </div>
+
+                <!-- 中间：卡牌区 -->
+                <div class="cards-area">
+                    <!-- 贵族卡 -->
+                    <div class="nobles-row" id="noblesRow">
+                        <h3 class="section-title">贵族</h3>
+                        <div class="nobles-container"></div>
+                    </div>
+                    
+                    <!-- 开发卡 -->
+                    <div class="development-cards" id="developmentCards">
+                        <div class="card-tier tier-1">
+                            <h4 class="tier-title">一级 <span class="tier-points">⭐1</span></h4>
+                            <div class="cards-row" id="tier1Cards"></div>
+                        </div>
+                        <div class="card-tier tier-2">
+                            <h4 class="tier-title">二级 <span class="tier-points">⭐2</span></h4>
+                            <div class="cards-row" id="tier2Cards"></div>
+                        </div>
+                        <div class="card-tier tier-3">
+                            <h4 class="tier-title">三级 <span class="tier-points">⭐3</span></h4>
+                            <div class="cards-row" id="tier3Cards"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧：玩家信息 -->
+                <div class="player-area">
+                    <h3 class="section-title">我的宝石</h3>
+                    <div class="player-gems" id="playerGems">
+                        <div class="gem-display red"><span id="playerRed">0</span></div>
+                        <div class="gem-display blue"><span id="playerBlue">0</span></div>
+                        <div class="gem-display green"><span id="playerGreen">0</span></div>
+                        <div class="gem-display white"><span id="playerWhite">0</span></div>
+                        <div class="gem-display black"><span id="playerBlack">0</span></div>
+                        <div class="gem-display gold"><span id="playerGold">0</span></div>
+                    </div>
+                    <div class="reserved-cards" id="reservedCards">
+                        <h4>预留卡牌</h4>
+                        <div class="reserved-slots"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="action-bar">
+                <button id="btnEndTurn" class="action-btn">结束回合</button>
+                <button id="btnMenu" class="action-btn">菜单</button>
+            </div>
+
+            <!-- 提示消息 -->
+            <div id="toast" class="toast hidden"></div>
+
+            <!-- 贵族达成提示 -->
+            <div id="nobleNotification" class="noble-notification hidden">
+                <span>👑 贵族来访！</span>
+            </div>
+        </div>
+
+        <!-- 结算界面 -->
+        <div id="resultScreen" class="screen">
+            <div class="result-content">
+                <h2 id="resultTitle">游戏结束</h2>
+                <div class="result-info">
+                    <p id="resultWinner">获胜者：玩家</p>
+                    <p id="resultPrestige">声望点：0</p>
+                    <p id="resultRounds">回合数：0</p>
+                </div>
+                <div class="result-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">胜场</span>
+                        <span id="statWins" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">总得分</span>
+                        <span id="statTotalScore" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">平均回合</span>
+                        <span id="statAvgRounds" class="stat-value">0</span>
+                    </div>
+                </div>
+                <div class="result-buttons">
+                    <button id="btnPlayAgain" class="menu-btn primary">再来一局</button>
+                    <button id="btnBackToMenu" class="menu-btn">返回菜单</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 皮肤选择界面 -->
+        <div id="skinScreen" class="screen">
+            <div class="skin-content">
+                <h2>选择皮肤</h2>
+                <div class="skin-list">
+                    <div class="skin-item" data-skin="classic">
+                        <div class="skin-preview classic"></div>
+                        <span>经典欧式</span>
+                    </div>
+                    <div class="skin-item" data-skin="minimal">
+                        <div class="skin-preview minimal"></div>
+                        <span>轻奢极简</span>
+                    </div>
+                </div>
+                <button id="btnBackFromSkin" class="menu-btn">返回</button>
+            </div>
+        </div>
+
+        <!-- 战绩界面 -->
+        <div id="recordsScreen" class="screen">
+            <div class="records-content">
+                <h2>战绩记录</h2>
+                <div class="records-list">
+                    <div class="record-item">
+                        <span>总场次</span>
+                        <span id="recordTotalGames">0</span>
+                    </div>
+                    <div class="record-item">
+                        <span>胜场</span>
+                        <span id="recordWins">0</span>
+                    </div>
+                    <div class="record-item">
+                        <span>胜率</span>
+                        <span id="recordWinRate">0%</span>
+                    </div>
+                    <div class="record-item">
+                        <span>平均回合</span>
+                        <span id="recordAvgRounds">0</span>
+                    </div>
+                    <div class="record-item">
+                        <span>最高声望</span>
+                        <span id="recordHighPrestige">0</span>
+                    </div>
+                </div>
+                <button id="btnBackFromRecords" class="menu-btn">返回</button>
+            </div>
+        </div>
+
+        <!-- 帮助界面 -->
+        <div id="helpScreen" class="screen">
+            <div class="help-content">
+                <h2>游戏规则</h2>
+                <div class="help-steps">
+                    <div class="help-step">
+                        <h3>1. 拿取宝石</h3>
+                        <p>① 取 3 个不同色宝石<br>② 取 2 个同色宝石 (剩余≥4 个)<br>③ 取 1 个黄金宝石</p>
+                    </div>
+                    <div class="help-step">
+                        <h3>2. 购买开发卡</h3>
+                        <p>消耗对应宝石购买<br>卡牌产出可抵扣消耗<br>黄金可替代任意宝石</p>
+                    </div>
+                    <div class="help-step">
+                        <h3>3. 预留卡牌</h3>
+                        <p>花费 1 黄金预留卡牌<br>最多预留 3 张<br>购买预留卡优先</p>
+                    </div>
+                    <div class="help-step">
+                        <h3>4. 贵族拜访</h3>
+                        <p>满足贵族卡条件自动领取<br>每张贵族卡 +3 声望点<br>先达到 15 点者获胜</p>
+                    </div>
+                </div>
+                <button id="btnBackFromHelp" class="menu-btn">返回</button>
+            </div>
+        </div>
+
+        <!-- 暂停菜单 -->
+        <div id="pauseScreen" class="screen">
+            <div class="pause-content">
+                <h2>游戏暂停</h2>
+                <button id="btnResume" class="menu-btn primary">继续</button>
+                <button id="btnQuit" class="menu-btn">退出</button>
+            </div>
+        </div>
+
+        <!-- 宝石选择界面（拿 3 个不同） -->
+        <div id="gemSelectModal" class="modal hidden">
+            <div class="modal-content">
+                <h3>选择 3 个宝石</h3>
+                <div class="gem-selection" id="gemSelection"></div>
+                <button id="btnConfirmGemSelect" class="action-btn" disabled>确认</button>
+                <button id="btnCancelGemSelect" class="action-btn cancel">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 脚本引入 -->
+    <script src="js/splendorRules.js"></script>
+    <script src="js/splendorUI.js"></script>
+    <script src="js/splendorAI.js"></script>
+    <script src="js/splendorScore.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                Splendor.UI.init();
+                Splendor.Rules.init();
+                Splendor.AI.init();
+                Splendor.Score.init();
+                console.log('Splendor 游戏初始化完成');
+            } catch(e) {
+                console.error('初始化失败:', e);
+            }
+        });
+
+        document.addEventListener('deviceready', function() {
+            console.log('Cordova 设备就绪');
+            if (window.navigator.splashscreen) {
+                window.navigator.splashscreen.hide();
+            }
+        }, false);
+    </script>
+</body>
+</html>

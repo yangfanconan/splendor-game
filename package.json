@@ -1,0 +1,21 @@
+{
+  "name": "splendor-game",
+  "version": "1.0.0",
+  "description": "跨平台璀璨宝石游戏（Web + 安卓）",
+  "main": "index.html",
+  "scripts": {
+    "start": "http-server -p 8080",
+    "build": "echo 'Use cordova build instead'",
+    "cordova:android": "cordova build android --release"
+  },
+  "keywords": ["splendor", "board-game", "cross-platform", "cordova"],
+  "author": "Your Name",
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  },
+  "cordova": {
+    "platforms": ["android"],
+    "plugins": ["cordova-plugin-device", "cordova-plugin-storage"]
+  }
+}

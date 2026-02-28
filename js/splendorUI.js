@@ -1,0 +1,664 @@
+/**
+ * Splendor UI 渲染模块
+ * 负责：宝石/卡牌绘制、动画、皮肤切换、界面交互
+ */
+var Splendor = Splendor || {};
+
+Splendor.UI = (function() {
+    'use strict';
+
+    var elements = {};
+    var currentSkin = 'classic';
+    var selectedGemsForTake = [];
+    var isAnimating = false;
+
+    function init() {
+        cacheElements();
+        bindEvents();
+        loadSettings();
+        showScreen('loadingScreen');
+        
+        setTimeout(function() {
+            showScreen('menuScreen');
+        }, 1500);
+
+        console.log('Splendor UI initialized');
+    }
+
+    function cacheElements() {
+        elements = {
+            screens: document.querySelectorAll('.screen'),
+            menuScreen: document.getElementById('menuScreen'),
+            gameScreen: document.getElementById('gameScreen'),
+            resultScreen: document.getElementById('resultScreen'),
+            skinScreen: document.getElementById('skinScreen'),
+            recordsScreen: document.getElementById('recordsScreen'),
+            helpScreen: document.getElementById('helpScreen'),
+            pauseScreen: document.getElementById('pauseScreen'),
+            gemSelectModal: document.getElementById('gemSelectModal'),
+            gemSelection: document.getElementById('gemSelection'),
+            themeSwitch: document.getElementById('themeSwitch'),
+            toast: document.getElementById('toast'),
+            nobleNotification: document.getElementById('nobleNotification')
+        };
+    }
+
+    function bindEvents() {
+        document.getElementById('btnSinglePlayer').onclick = function() {
+            startGame('single');
+        };
+        document.getElementById('btnTwoPlayer').onclick = function() {
+            startGame('two');
+        };
+        document.getElementById('btnSkin').onclick = function() {
+            showScreen('skinScreen');
+        };
+        document.getElementById('btnRecords').onclick = function() {
+            showRecords();
+            showScreen('recordsScreen');
+        };
+        document.getElementById('btnHelp').onclick = function() {
+            showScreen('helpScreen');
+        };
+
+        document.getElementById('btnTake3Different').onclick = function() {
+            openGemSelectModal();
+        };
+        document.getElementById('btnTake2Same').onclick = function() {
+            if (Splendor.Game) Splendor.Game.takeTwoSameMode();
+        };
+        document.getElementById('btnTakeGold').onclick = function() {
+            if (Splendor.Game) Splendor.Game.takeGold();
+        };
+        document.getElementById('btnReturnGems').onclick = function() {
+            if (Splendor.Game) Splendor.Game.returnGemsMode();
+        };
+
+        document.getElementById('btnEndTurn').onclick = function() {
+            if (Splendor.Game) Splendor.Game.endTurn();
+        };
+        document.getElementById('btnMenu').onclick = function() {
+            showScreen('pauseScreen');
+        };
+
+        document.getElementById('btnResume').onclick = function() {
+            showScreen('gameScreen');
+        };
+        document.getElementById('btnQuit').onclick = function() {
+            if (Splendor.Game) Splendor.Game.quit();
+            showScreen('menuScreen');
+        };
+
+        document.getElementById('btnPlayAgain').onclick = function() {
+            if (Splendor.Game) Splendor.Game.restart();
+        };
+        document.getElementById('btnBackToMenu').onclick = function() {
+            showScreen('menuScreen');
+        };
+
+        document.getElementById('btnBackFromSkin').onclick = function() {
+            showScreen('menuScreen');
+        };
+        document.querySelectorAll('.skin-item').forEach(function(item) {
+            item.onclick = function() {
+                var skin = this.getAttribute('data-skin');
+                setSkin(skin);
+            };
+        });
+
+        document.getElementById('btnBackFromRecords').onclick = function() {
+            showScreen('menuScreen');
+        };
+        document.getElementById('btnBackFromHelp').onclick = function() {
+            showScreen('menuScreen');
+        };
+
+        if (elements.themeSwitch) {
+            elements.themeSwitch.onchange = function() {
+                toggleTheme(this.checked);
+            };
+        }
+
+        document.getElementById('btnConfirmGemSelect').onclick = function() {
+            if (Splendor.Game && selectedGemsForTake.length === 3) {
+                Splendor.Game.takeThreeDifferent(selectedGemsForTake);
+            }
+            closeGemSelectModal();
+        };
+        document.getElementById('btnCancelGemSelect').onclick = function() {
+            closeGemSelectModal();
+        };
+    }
+
+    function loadSettings() {
+        try {
+            var settings = localStorage.getItem('splendor_settings');
+            if (settings) {
+                var data = JSON.parse(settings);
+                if (data.theme) {
+                    elements.themeSwitch.checked = data.theme === 'minimal';
+                    document.body.classList.toggle('minimal', data.theme === 'minimal');
+                }
+                if (data.skin) {
+                    currentSkin = data.skin;
+                }
+            }
+        } catch (e) {
+            console.warn('加载设置失败:', e);
+        }
+    }
+
+    function saveSettings() {
+        try {
+            var settings = {
+                theme: elements.themeSwitch.checked ? 'minimal' : 'classic',
+                skin: currentSkin
+            };
+            localStorage.setItem('splendor_settings', JSON.stringify(settings));
+        } catch (e) {
+            console.warn('保存设置失败:', e);
+        }
+    }
+
+    function toggleTheme(isMinimal) {
+        document.body.classList.toggle('minimal', isMinimal);
+        saveSettings();
+    }
+
+    function setSkin(skin) {
+        currentSkin = skin;
+        document.querySelectorAll('.skin-item').forEach(function(item) {
+            item.classList.toggle('selected', item.getAttribute('data-skin') === skin);
+        });
+        saveSettings();
+        showToast('已切换皮肤');
+    }
+
+    function showScreen(screenId) {
+        elements.screens.forEach(function(screen) {
+            screen.classList.remove('active');
+        });
+        var target = document.getElementById(screenId);
+        if (target) {
+            target.classList.add('active');
+        }
+    }
+
+    function startGameUI(mode) {
+        showScreen('gameScreen');
+    }
+
+    function renderGame(gameState) {
+        if (!gameState) return;
+
+        renderGemBank(gameState.gemBank, gameState.goldCount);
+        renderNobles(gameState.nobles);
+        renderCards(gameState.cards);
+        renderPlayers(gameState.players, gameState.currentPlayer);
+        updateRoundIndicator(gameState.round);
+    }
+
+    function renderGemBank(gemBank, goldCount) {
+        ['red', 'blue', 'green', 'white', 'black'].forEach(function(color) {
+            var el = document.getElementById('gem' + color.charAt(0).toUpperCase() + color.slice(1));
+            if (el) el.textContent = gemBank[color];
+        });
+        var goldEl = document.getElementById('gemGold');
+        if (goldEl) goldEl.textContent = goldCount;
+    }
+
+    function renderNobles(nobles) {
+        var container = document.querySelector('.nobles-container');
+        if (!container) return;
+        
+        container.innerHTML = '';
+        nobles.forEach(function(noble) {
+            var el = createNobleElement(noble);
+            container.appendChild(el);
+        });
+    }
+
+    function createNobleElement(noble) {
+        var el = document.createElement('div');
+        el.className = 'noble-card' + (noble.achieved ? ' achieved' : '');
+        
+        var reqHtml = '';
+        for (var color in noble.require) {
+            reqHtml += '<span class="gem-icon ' + color + '">◆</span>';
+        }
+        
+        el.innerHTML = 
+            '<div class="noble-icon">👑</div>' +
+            '<div class="noble-requirement">' + reqHtml + '</div>' +
+            '<div class="noble-points">⭐' + noble.points + '</div>';
+        
+        return el;
+    }
+
+    function renderCards(cards) {
+        ['tier1', 'tier2', 'tier3'].forEach(function(tier) {
+            var container = document.getElementById(tier + 'Cards');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            cards[tier].slice(0, 5).forEach(function(card, index) {
+                var el = createCardElement(card, tier, index);
+                container.appendChild(el);
+            });
+        });
+    }
+
+    function createCardElement(card, tier, index) {
+        var el = document.createElement('div');
+        el.className = 'dev-card ' + tier;
+        
+        var costHtml = '';
+        for (var color in card.cost) {
+            if (card.cost[color] > 0) {
+                costHtml += '<span class="cost-gem ' + color + '"></span>'.repeat(card.cost[color]);
+            }
+        }
+        
+        el.innerHTML = 
+            '<div class="card-bonus ' + card.bonus + '"></div>' +
+            '<div class="card-cost">' + costHtml + '</div>' +
+            '<div class="card-points">' + (card.points > 0 ? '⭐' + card.points : '') + '</div>';
+        
+        el.onclick = function() {
+            if (Splendor.Game) Splendor.Game.selectCard(tier, index);
+        };
+        
+        return el;
+    }
+
+    function renderPlayers(players, currentPlayer) {
+        players.forEach(function(player, idx) {
+            var prefix = player.isHuman ? 'player' : 'opponent';
+            
+            document.getElementById(prefix + 'Prestige').textContent = player.prestige;
+            document.getElementById(prefix + 'Cards').textContent = 
+                player.cards.tier1.length + player.cards.tier2.length + player.cards.tier3.length;
+            document.getElementById(prefix + 'Nobles').textContent = player.nobles.length;
+            
+            if (player.isHuman) {
+                ['red', 'blue', 'green', 'white', 'black', 'gold'].forEach(function(color) {
+                    var el = document.getElementById('player' + color.charAt(0).toUpperCase() + color.slice(1));
+                    if (el) el.textContent = player.gems[color];
+                });
+            }
+        });
+        
+        var currentPlayerEl = document.getElementById('currentPlayerIndicator');
+        if (currentPlayerEl) {
+            currentPlayerEl.textContent = '当前：' + players[currentPlayer].name;
+        }
+    }
+
+    function updateRoundIndicator(round) {
+        var el = document.getElementById('roundIndicator');
+        if (el) el.textContent = '回合：' + round;
+    }
+
+    function showToast(message, duration) {
+        if (!elements.toast) return;
+        elements.toast.textContent = message;
+        elements.toast.classList.remove('hidden');
+        setTimeout(function() {
+            elements.toast.classList.add('hidden');
+        }, duration || 2000);
+    }
+
+    function showNobleNotification() {
+        if (!elements.nobleNotification) return;
+        elements.nobleNotification.classList.remove('hidden');
+        setTimeout(function() {
+            elements.nobleNotification.classList.add('hidden');
+        }, 3000);
+    }
+
+    function openGemSelectModal() {
+        selectedGemsForTake = [];
+        var container = elements.gemSelection;
+        if (!container) return;
+        
+        container.innerHTML = '';
+        Splendor.Rules.GEM_COLORS.forEach(function(color) {
+            var el = document.createElement('div');
+            el.className = 'gem-select-option ' + color;
+            el.onclick = function() {
+                toggleGemSelection(color, el);
+            };
+            container.appendChild(el);
+        });
+        
+        elements.gemSelectModal.classList.remove('hidden');
+        updateConfirmButton();
+    }
+
+    function closeGemSelectModal() {
+        elements.gemSelectModal.classList.add('hidden');
+    }
+
+    function toggleGemSelection(color, el) {
+        var idx = selectedGemsForTake.indexOf(color);
+        if (idx > -1) {
+            selectedGemsForTake.splice(idx, 1);
+            el.classList.remove('selected');
+        } else if (selectedGemsForTake.length < 3) {
+            selectedGemsForTake.push(color);
+            el.classList.add('selected');
+        }
+        updateConfirmButton();
+    }
+
+    function updateConfirmButton() {
+        var btn = document.getElementById('btnConfirmGemSelect');
+        if (btn) btn.disabled = selectedGemsForTake.length !== 3;
+    }
+
+    function showResult(winnerName, prestige, rounds, stats) {
+        document.getElementById('resultTitle').textContent = 
+            winnerName.indexOf('玩家') > -1 ? '🎉 胜利!' : '游戏结束';
+        document.getElementById('resultWinner').textContent = '获胜者：' + winnerName;
+        document.getElementById('resultPrestige').textContent = '声望点：' + prestige;
+        document.getElementById('resultRounds').textContent = '回合数：' + rounds;
+
+        if (stats) {
+            document.getElementById('statWins').textContent = stats.wins || 0;
+            document.getElementById('statTotalScore').textContent = stats.totalScore || 0;
+            document.getElementById('statAvgRounds').textContent = stats.avgRounds || 0;
+        }
+
+        showScreen('resultScreen');
+    }
+
+    function showRecords() {
+        if (Splendor.Score) {
+            var records = Splendor.Score.getRecords();
+            document.getElementById('recordTotalGames').textContent = records.totalGames || 0;
+            document.getElementById('recordWins').textContent = records.wins || 0;
+            document.getElementById('recordWinRate').textContent = 
+                records.totalGames > 0 ? Math.round(records.wins / records.totalGames * 100) + '%' : '0%';
+            document.getElementById('recordAvgRounds').textContent = records.avgRounds || 0;
+            document.getElementById('recordHighPrestige').textContent = records.highPrestige || 0;
+        }
+    }
+
+    function getCurrentSkin() {
+        return currentSkin;
+    }
+
+    function checkPerformance() {
+        try {
+            var isLowEnd = false;
+            if (navigator.deviceMemory && navigator.deviceMemory < 4) {
+                isLowEnd = true;
+            }
+            if (isLowEnd) {
+                document.body.classList.add('no-animation');
+                console.log('低配设备，关闭动画');
+            }
+        } catch (e) {
+            console.warn('性能检测失败:', e);
+        }
+    }
+
+    return {
+        init: init,
+        startGameUI: startGameUI,
+        renderGame: renderGame,
+        renderGemBank: renderGemBank,
+        renderNobles: renderNobles,
+        renderCards: renderCards,
+        renderPlayers: renderPlayers,
+        showToast: showToast,
+        showNobleNotification: showNobleNotification,
+        openGemSelectModal: openGemSelectModal,
+        closeGemSelectModal: closeGemSelectModal,
+        showResult: showResult,
+        showRecords: showRecords,
+        getCurrentSkin: getCurrentSkin,
+        checkPerformance: checkPerformance,
+        setSkin: setSkin,
+        toggleTheme: toggleTheme
+    };
+})();
+
+/**
+ * Splendor 游戏控制模块
+ */
+Splendor.Game = (function() {
+    'use strict';
+
+    var gameState = null;
+    var selectedCard = null;
+    var returnGemsMode = false;
+    var takeTwoSameMode = false;
+
+    function start(mode) {
+        gameState = Splendor.Rules.initGame(mode);
+        Splendor.UI.startGameUI(mode);
+        Splendor.UI.renderGame(gameState);
+        
+        if (gameState.currentPlayer !== 0 && mode === 'single') {
+            setTimeout(aiTurn, 1000);
+        }
+    }
+
+    function restart() {
+        if (gameState) {
+            start(gameState.gameMode);
+        }
+    }
+
+    function quit() {
+        gameState = null;
+        selectedCard = null;
+        returnGemsMode = false;
+        takeTwoSameMode = false;
+    }
+
+    function isPlayerTurn() {
+        if (!gameState || !gameState.isPlaying) return false;
+        return gameState.currentPlayer === 0;
+    }
+
+    function selectCard(tier, index) {
+        if (!isPlayerTurn()) return;
+        
+        var card = gameState.cards[tier][index];
+        if (!card) return;
+        
+        selectedCard = { tier: tier, index: index, card: card };
+        
+        if (Splendor.Rules.canBuyCard(card)) {
+            Splendor.UI.showToast('点击购买或预留');
+        } else {
+            Splendor.UI.showToast('宝石不足，可预留');
+        }
+    }
+
+    function buyCard() {
+        if (!isPlayerTurn() || !selectedCard) return;
+        
+        var result = Splendor.Rules.buyCard(selectedCard.tier, selectedCard.index, false);
+        if (result.success) {
+            handleActionResult(result);
+        } else {
+            Splendor.UI.showToast(result.message);
+        }
+    }
+
+    function reserveCard() {
+        if (!isPlayerTurn() || !selectedCard) return;
+        
+        var result = Splendor.Rules.reserveCard(selectedCard.tier, selectedCard.index);
+        if (result.success) {
+            handleActionResult(result);
+        } else {
+            Splendor.UI.showToast(result.message);
+        }
+    }
+
+    function takeThreeDifferent(colors) {
+        if (!isPlayerTurn()) return;
+        
+        var result = Splendor.Rules.takeThreeDifferent(colors);
+        if (result.success) {
+            gameState = Splendor.Rules.getState();
+            Splendor.UI.renderGame(gameState);
+            checkGemLimitAndContinue();
+        } else {
+            Splendor.UI.showToast(result.message);
+        }
+    }
+
+    function takeTwoSameMode() {
+        if (!isPlayerTurn()) return;
+        takeTwoSameMode = !takeTwoSameMode;
+        Splendor.UI.showToast(takeTwoSameMode ? '选择一种颜色的宝石' : '取消');
+    }
+
+    function takeTwoSame(color) {
+        if (!isPlayerTurn()) return;
+        
+        var result = Splendor.Rules.takeTwoSame(color);
+        if (result.success) {
+            gameState = Splendor.Rules.getState();
+            Splendor.UI.renderGame(gameState);
+            checkGemLimitAndContinue();
+        } else {
+            Splendor.UI.showToast(result.message);
+        }
+    }
+
+    function takeGold() {
+        if (!isPlayerTurn()) return;
+        
+        var result = Splendor.Rules.takeGold();
+        if (result.success) {
+            gameState = Splendor.Rules.getState();
+            Splendor.UI.renderGame(gameState);
+            endTurn();
+        } else {
+            Splendor.UI.showToast(result.message);
+        }
+    }
+
+    function returnGemsMode() {
+        returnGemsMode = !returnGemsMode;
+        Splendor.UI.showToast(returnGemsMode ? '选择要归还的宝石' : '取消');
+    }
+
+    function returnGems(color) {
+        var result = Splendor.Rules.returnGems(color, 1);
+        if (result.success) {
+            gameState = Splendor.Rules.getState();
+            Splendor.UI.renderGame(gameState);
+            
+            var limit = Splendor.Rules.checkGemLimit(0);
+            if (limit.ok) {
+                returnGemsMode = false;
+                endTurn();
+            }
+        }
+    }
+
+    function checkGemLimitAndContinue() {
+        var limit = Splendor.Rules.checkGemLimit(0);
+        if (!limit.ok) {
+            Splendor.UI.showToast(limit.message);
+            returnGemsMode = true;
+        } else {
+            endTurn();
+        }
+    }
+
+    function endTurn() {
+        if (!isPlayerTurn()) return;
+        
+        Splendor.Rules.nextTurn();
+        gameState = Splendor.Rules.getState();
+        Splendor.UI.renderGame(gameState);
+        
+        if (gameState.isPlaying && gameState.currentPlayer !== 0) {
+            setTimeout(aiTurn, 1000);
+        }
+    }
+
+    function aiTurn() {
+        if (!gameState || !gameState.isPlaying) return;
+        if (gameState.currentPlayer === 0) return;
+
+        var move = Splendor.AI.getMove(gameState);
+        
+        if (move.type === 'take3') {
+            Splendor.Rules.takeThreeDifferent(move.colors);
+        } else if (move.type === 'take2') {
+            Splendor.Rules.takeTwoSame(move.color);
+        } else if (move.type === 'takeGold') {
+            Splendor.Rules.takeGold();
+        } else if (move.type === 'buy') {
+            Splendor.Rules.buyCard(move.tier, move.index, false);
+        } else if (move.type === 'reserve') {
+            Splendor.Rules.reserveCard(move.tier, move.index);
+        }
+        
+        gameState = Splendor.Rules.getState();
+        Splendor.UI.renderGame(gameState);
+        
+        var won = Splendor.Rules.checkWin();
+        if (won) {
+            handleWin();
+            return;
+        }
+        
+        Splendor.Rules.nextTurn();
+        gameState = Splendor.Rules.getState();
+        Splendor.UI.renderGame(gameState);
+    }
+
+    function handleActionResult(result) {
+        gameState = Splendor.Rules.getState();
+        Splendor.UI.renderGame(gameState);
+        
+        if (result.noblesAchieved && result.noblesAchieved.length > 0) {
+            Splendor.UI.showNobleNotification();
+        }
+        
+        if (result.won) {
+            handleWin();
+        } else {
+            endTurn();
+        }
+    }
+
+    function handleWin() {
+        var winner = Splendor.Rules.getCurrentPlayer();
+        var score = Splendor.Score ? Splendor.Score.calculateScore(winner) : 0;
+        
+        if (Splendor.Score) {
+            Splendor.Score.saveResult(winner.isHuman, score, gameState.round);
+        }
+        
+        var stats = Splendor.Score ? Splendor.Score.getRecords() : null;
+        Splendor.UI.showResult(winner.name, winner.prestige, gameState.round, stats);
+    }
+
+    return {
+        start: start,
+        restart: restart,
+        quit: quit,
+        isPlayerTurn: isPlayerTurn,
+        selectCard: selectCard,
+        buyCard: buyCard,
+        reserveCard: reserveCard,
+        takeThreeDifferent: takeThreeDifferent,
+        takeTwoSameMode: takeTwoSameMode,
+        takeTwoSame: takeTwoSame,
+        takeGold: takeGold,
+        returnGemsMode: returnGemsMode,
+        returnGems: returnGems,
+        endTurn: endTurn
+    };
+})();
