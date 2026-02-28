@@ -202,9 +202,30 @@ Splendor.UI = (function() {
         ['red', 'blue', 'green', 'white', 'black'].forEach(function(color) {
             var el = document.getElementById('gem' + color.charAt(0).toUpperCase() + color.slice(1));
             if (el) el.textContent = gemBank[color];
+            
+            // 添加宝石点击事件
+            var slotEl = document.querySelector('.gem-slot[data-gem="' + color + '"]');
+            if (slotEl) {
+                slotEl.onclick = function() {
+                    if (Splendor.Game && takeTwoSameActive) {
+                        Splendor.Game.selectGemForTwoSame(color);
+                    }
+                };
+            }
         });
+        
         var goldEl = document.getElementById('gemGold');
         if (goldEl) goldEl.textContent = goldCount;
+        
+        // 添加黄金点击事件
+        var goldSlotEl = document.querySelector('.gem-slot[data-gem="gold"]');
+        if (goldSlotEl) {
+            goldSlotEl.onclick = function() {
+                if (Splendor.Game && takeTwoSameActive) {
+                    Splendor.Game.selectGemForTwoSame('gold');
+                }
+            };
+        }
     }
 
     function renderNobles(nobles) {
@@ -464,8 +485,8 @@ Splendor.Game = (function() {
 
     var gameState = null;
     var selectedCard = null;
-    var returnGemsMode = false;
-    var takeTwoSameMode = false;
+    var returnGemsActive = false;
+    var takeTwoSameActive = false;
 
     function start(mode) {
         gameState = Splendor.Rules.initGame(mode);
@@ -486,8 +507,8 @@ Splendor.Game = (function() {
     function quit() {
         gameState = null;
         selectedCard = null;
-        returnGemsMode = false;
-        takeTwoSameMode = false;
+        returnGemsActive = false;
+        takeTwoSameActive = false;
     }
 
     function isPlayerTurn() {
@@ -547,8 +568,14 @@ Splendor.Game = (function() {
 
     function takeTwoSameMode() {
         if (!isPlayerTurn()) return;
-        takeTwoSameMode = !takeTwoSameMode;
-        Splendor.UI.showToast(takeTwoSameMode ? '选择一种颜色的宝石' : '取消');
+        takeTwoSameActive = !takeTwoSameActive;
+        Splendor.UI.showToast(takeTwoSameActive ? '点击宝石选择颜色' : '取消');
+    }
+
+    function selectGemForTwoSame(color) {
+        if (!takeTwoSameActive) return;
+        takeTwoSame(color);
+        takeTwoSameActive = false;
     }
 
     function takeTwoSame(color) {
@@ -578,8 +605,8 @@ Splendor.Game = (function() {
     }
 
     function returnGemsMode() {
-        returnGemsMode = !returnGemsMode;
-        Splendor.UI.showToast(returnGemsMode ? '选择要归还的宝石' : '取消');
+        returnGemsActive = !returnGemsActive;
+        Splendor.UI.showToast(returnGemsActive ? '选择要归还的宝石' : '取消');
     }
 
     function returnGems(color) {
@@ -587,10 +614,10 @@ Splendor.Game = (function() {
         if (result.success) {
             gameState = Splendor.Rules.getState();
             Splendor.UI.renderGame(gameState);
-            
+
             var limit = Splendor.Rules.checkGemLimit(0);
             if (limit.ok) {
-                returnGemsMode = false;
+                returnGemsActive = false;
                 endTurn();
             }
         }
@@ -600,7 +627,7 @@ Splendor.Game = (function() {
         var limit = Splendor.Rules.checkGemLimit(0);
         if (!limit.ok) {
             Splendor.UI.showToast(limit.message);
-            returnGemsMode = true;
+            returnGemsActive = true;
         } else {
             endTurn();
         }
