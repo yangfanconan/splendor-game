@@ -330,20 +330,26 @@ Splendor.UI = (function() {
     function renderPlayers(players, currentPlayer) {
         players.forEach(function(player, idx) {
             var prefix = player.isHuman ? 'player' : 'opponent';
-            
+
             document.getElementById(prefix + 'Prestige').textContent = player.prestige;
-            document.getElementById(prefix + 'Cards').textContent = 
+            document.getElementById(prefix + 'Cards').textContent =
                 player.cards.tier1.length + player.cards.tier2.length + player.cards.tier3.length;
             document.getElementById(prefix + 'Nobles').textContent = player.nobles.length;
-            
+
             if (player.isHuman) {
                 ['red', 'blue', 'green', 'white', 'black', 'gold'].forEach(function(color) {
                     var el = document.getElementById('player' + color.charAt(0).toUpperCase() + color.slice(1));
                     if (el) el.textContent = player.gems[color];
+                    
+                    // 更新宝石加成显示
+                    if (color !== 'gold') {
+                        var bonusEl = document.getElementById('bonus' + color.charAt(0).toUpperCase() + color.slice(1));
+                        if (bonusEl) bonusEl.textContent = player.gemBonus[color];
+                    }
                 });
             }
         });
-        
+
         var currentPlayerEl = document.getElementById('currentPlayerIndicator');
         if (currentPlayerEl) {
             currentPlayerEl.textContent = '当前：' + players[currentPlayer].name;
@@ -579,7 +585,19 @@ Splendor.Game = (function() {
         var result = Splendor.Rules.buyCard(selectedCard.tier, selectedCard.index, false);
         if (result.success) {
             hideCardActionPanel();
-            handleActionResult(result);
+            // 购买后不立即结束回合，显示结果后结束回合
+            gameState = Splendor.Rules.getState();
+            Splendor.UI.renderGame(gameState);
+            
+            if (result.noblesAchieved && result.noblesAchieved.length > 0) {
+                Splendor.UI.showNobleNotification();
+            }
+            
+            if (result.won) {
+                handleWin();
+            } else {
+                endTurn();
+            }
         } else {
             Splendor.UI.showToast(result.message);
         }
@@ -591,7 +609,10 @@ Splendor.Game = (function() {
         var result = Splendor.Rules.reserveCard(selectedCard.tier, selectedCard.index);
         if (result.success) {
             hideCardActionPanel();
-            handleActionResult(result);
+            // 预留后结束回合
+            gameState = Splendor.Rules.getState();
+            Splendor.UI.renderGame(gameState);
+            endTurn();
         } else {
             Splendor.UI.showToast(result.message);
         }

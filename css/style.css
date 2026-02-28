@@ -679,6 +679,38 @@ input:checked + .slider:before { transform: translateX(24px); }
 .gem-display.black::before { background: var(--black); }
 .gem-display.gold::before { background: var(--gold); }
 .gem-display span { font-weight: bold; }
+.player-bonus {
+    margin-top: 15px;
+    background: var(--bg-card);
+    border-radius: 10px;
+    padding: 10px;
+}
+.player-bonus h4 {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+.bonus-gems {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+.bonus-item {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: bold;
+    color: white;
+    box-shadow: inset -2px -2px 4px rgba(0,0,0,0.3);
+}
+.bonus-item.red { background: var(--red); }
+.bonus-item.blue { background: var(--blue); }
+.bonus-item.green { background: var(--green); }
+.bonus-item.white { background: var(--white); }
+.bonus-item.black { background: var(--black); }
 
 /* 预留卡牌 */
 .reserved-cards h4 {
