@@ -336,6 +336,36 @@ Splendor.UI = (function() {
                 player.cards.tier1.length + player.cards.tier2.length + player.cards.tier3.length;
             document.getElementById(prefix + 'Nobles').textContent = player.nobles.length;
 
+            // 渲染卡牌预览
+            var previewEl = document.getElementById(prefix + 'CardsPreview');
+            if (previewEl) {
+                previewEl.innerHTML = '';
+                var colorLabels = { red: 'red', blue: 'blue', green: 'green', white: 'white', black: 'black' };
+                
+                // 显示购买的卡牌加成
+                ['red', 'blue', 'green', 'white', 'black'].forEach(function(color) {
+                    var count = player.gemBonus[color];
+                    for (var i = 0; i < count; i++) {
+                        var dot = document.createElement('div');
+                        dot.className = 'card-preview-dot ' + color;
+                        dot.title = color + '宝石加成';
+                        previewEl.appendChild(dot);
+                    }
+                });
+                
+                // 显示有声望的卡牌
+                ['tier1', 'tier2', 'tier3'].forEach(function(tier) {
+                    player.cards[tier].forEach(function(card) {
+                        if (card.points > 0) {
+                            var dot = document.createElement('div');
+                            dot.className = 'card-preview-dot points';
+                            dot.title = '声望牌';
+                            previewEl.appendChild(dot);
+                        }
+                    });
+                });
+            }
+
             if (player.isHuman) {
                 ['red', 'blue', 'green', 'white', 'black', 'gold'].forEach(function(color) {
                     var el = document.getElementById('player' + color.charAt(0).toUpperCase() + color.slice(1));

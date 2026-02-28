@@ -228,6 +228,33 @@ input:checked + .slider:before { transform: translateX(24px); }
 }
 .game-info span { font-size: 14px; color: var(--text-secondary); }
 
+/* 玩家卡牌预览 */
+.player-cards-preview {
+    display: flex;
+    gap: 3px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 200px;
+}
+.card-preview-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    box-shadow: inset -1px -1px 2px rgba(0,0,0,0.3);
+}
+.card-preview-dot.red { background: var(--red); }
+.card-preview-dot.blue { background: var(--blue); }
+.card-preview-dot.green { background: var(--green); }
+.card-preview-dot.white { background: var(--white); }
+.card-preview-dot.black { background: var(--black); }
+.card-preview-dot.points {
+    background: var(--accent);
+    animation: pointsGlow 2s infinite;
+}
+@keyframes pointsGlow {
+    0%, 100% { box-shadow: 0 0 5px var(--accent); }
+    50% { box-shadow: 0 0 10px var(--accent); }
+}
+
 /* 游戏主区域 */
 .game-area {
     flex: 1;
