@@ -251,24 +251,38 @@ Splendor.UI = (function() {
     function createCardElement(card, tier, index) {
         var el = document.createElement('div');
         el.className = 'dev-card ' + tier;
-        
+
         var costHtml = '';
+        var costLabels = { red: '红', blue: '蓝', green: '绿', white: '白', black: '黑' };
         for (var color in card.cost) {
             if (card.cost[color] > 0) {
-                costHtml += '<span class="cost-gem ' + color + '"></span>'.repeat(card.cost[color]);
+                costHtml += '<div class="cost-item"><span class="cost-gem ' + color + '"></span><span class="cost-num">' + card.cost[color] + '</span></div>';
             }
         }
+
+        var bonusLabels = { red: '红', blue: '蓝', green: '绿', white: '白', black: '黑' };
         
-        el.innerHTML = 
-            '<div class="card-bonus ' + card.bonus + '"></div>' +
+        el.innerHTML =
+            '<div class="card-header">' +
+                '<span class="card-tier-label">' + (tier === 'tier1' ? '1' : tier === 'tier2' ? '2' : '3') + '</span>' +
+                '<span class="card-bonus-icon ' + card.bonus + '">' + getBonusIcon(card.bonus) + '</span>' +
+            '</div>' +
             '<div class="card-cost">' + costHtml + '</div>' +
-            '<div class="card-points">' + (card.points > 0 ? '⭐' + card.points : '') + '</div>';
-        
+            '<div class="card-footer">' +
+                '<span class="card-points">' + (card.points > 0 ? card.points : '') + '</span>' +
+                '<span class="card-bonus-label">' + (card.points > 0 ? '声望' : '+' + bonusLabels[card.bonus]) + '</span>' +
+            '</div>';
+
         el.onclick = function() {
             if (Splendor.Game) Splendor.Game.selectCard(tier, index);
         };
-        
+
         return el;
+    }
+
+    function getBonusIcon(color) {
+        var icons = { red: '♦', blue: '♦', green: '♦', white: '♦', black: '♦' };
+        return icons[color] || '♦';
     }
 
     function renderPlayers(players, currentPlayer) {

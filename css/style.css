@@ -385,7 +385,7 @@ input:checked + .slider:before { transform: translateX(24px); }
     width: var(--card-w);
     height: var(--card-h);
     border-radius: var(--card-radius);
-    padding: 8px;
+    padding: 6px;
     display: flex;
     flex-direction: column;
     cursor: pointer;
@@ -393,38 +393,93 @@ input:checked + .slider:before { transform: translateX(24px); }
     flex-shrink: 0;
     position: relative;
     color: white;
+    border: 2px solid transparent;
 }
-.dev-card:hover { transform: translateY(-8px); }
+.dev-card:hover { 
+    transform: translateY(-8px);
+    border-color: var(--accent);
+}
 .dev-card.reserved { border: 2px dashed var(--gold); }
 .dev-card.tier-1 { background: linear-gradient(135deg, #4a6741, #2d5a2d); }
 .dev-card.tier-2 { background: linear-gradient(135deg, #415967, #2d4a5a); }
 .dev-card.tier-3 { background: linear-gradient(135deg, #674141, #5a2d2d); }
-.card-cost {
+
+.card-header {
     display: flex;
-    flex-wrap: wrap;
-    gap: 3px;
+    justify-content: space-between;
+    align-items: center;
     margin-bottom: 5px;
 }
-.cost-gem {
-    width: 16px; height: 16px;
-    border-radius: 50%;
-    display: inline-block;
-}
-.card-points {
-    font-size: 20px;
+.card-tier-label {
+    font-size: 14px;
     font-weight: bold;
-    color: var(--accent);
-    text-align: center;
+    background: rgba(0,0,0,0.3);
+    padding: 2px 6px;
+    border-radius: 4px;
 }
-.card-bonus {
-    position: absolute;
-    top: 5px; right: 5px;
+.card-bonus-icon {
     width: 20px; height: 20px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 12px;
+}
+.card-bonus-icon.red { background: var(--red); }
+.card-bonus-icon.blue { background: var(--blue); }
+.card-bonus-icon.green { background: var(--green); }
+.card-bonus-icon.white { background: var(--white); }
+.card-bonus-icon.black { background: var(--black); }
+
+.card-cost {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-content: flex-start;
+    background: rgba(0,0,0,0.2);
+    border-radius: 6px;
+    padding: 6px;
+}
+.cost-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 24px;
+}
+.cost-gem {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    display: inline-block;
+    box-shadow: inset -2px -2px 4px rgba(0,0,0,0.3);
+}
+.cost-gem.red { background: var(--red); }
+.cost-gem.blue { background: var(--blue); }
+.cost-gem.green { background: var(--green); }
+.cost-gem.white { background: var(--white); }
+.cost-gem.black { background: var(--black); }
+.cost-num {
+    font-size: 11px;
+    font-weight: bold;
+    margin-top: 2px;
+}
+
+.card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 5px;
+    padding-top: 5px;
+    border-top: 1px solid rgba(255,255,255,0.2);
+}
+.card-points {
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--accent);
+}
+.card-bonus-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.8);
 }
 
 /* ===== 玩家区域 ===== */
