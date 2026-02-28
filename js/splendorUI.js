@@ -78,8 +78,12 @@ Splendor.UI = (function() {
         document.querySelectorAll('.gem-slot').forEach(function(slot) {
             slot.onclick = function() {
                 var color = this.getAttribute('data-gem');
+                console.log('[Gem Slot Clicked] color:', color, 'takeTwoSameActive:', Splendor.Game ? Splendor.Game.takeTwoSameActive : 'Game not loaded');
                 if (Splendor.Game && Splendor.Game.takeTwoSameActive) {
+                    console.log('[Gem Slot] Calling selectGemForTwoSame:', color);
                     Splendor.Game.selectGemForTwoSame(color);
+                } else {
+                    console.log('[Gem Slot] Condition not met');
                 }
             };
         });
@@ -557,21 +561,33 @@ Splendor.Game = (function() {
     }
 
     function takeTwoSameMode() {
-        if (!isPlayerTurn()) return;
+        console.log('[takeTwoSameMode] called, isPlayerTurn:', isPlayerTurn());
+        if (!isPlayerTurn()) {
+            console.log('[takeTwoSameMode] Not player turn, returning');
+            return;
+        }
         takeTwoSameActive = !takeTwoSameActive;
+        console.log('[takeTwoSameMode] takeTwoSameActive set to:', takeTwoSameActive);
         
         // 添加/移除宝石槽的高亮效果
         document.querySelectorAll('.gem-slot').forEach(function(slot) {
             slot.classList.toggle('selecting', takeTwoSameActive);
+            console.log('[takeTwoSameMode] Slot class:', slot.classList.toString());
         });
         
-        Splendor.UI.showToast(takeTwoSameActive ? 
-            '💎 点击宝石拿取 2 个' : '取消');
+        var msg = takeTwoSameActive ? '💎 点击宝石拿取 2 个' : '取消';
+        console.log('[takeTwoSameMode] Showing toast:', msg);
+        Splendor.UI.showToast(msg);
     }
 
     function selectGemForTwoSame(color) {
-        if (!takeTwoSameActive) return;
+        console.log('[selectGemForTwoSame] called, color:', color, 'takeTwoSameActive:', takeTwoSameActive);
+        if (!takeTwoSameActive) {
+            console.log('[selectGemForTwoSame] takeTwoSameActive is false, returning');
+            return;
+        }
         
+        console.log('[selectGemForTwoSame] Calling takeTwoSame:', color);
         takeTwoSame(color);
         takeTwoSameActive = false;
         
@@ -579,18 +595,26 @@ Splendor.Game = (function() {
         document.querySelectorAll('.gem-slot').forEach(function(slot) {
             slot.classList.remove('selecting');
         });
+        console.log('[selectGemForTwoSame] Cleared selecting class');
     }
 
     function takeTwoSame(color) {
-        if (!isPlayerTurn()) return;
-        
+        console.log('[takeTwoSame] called, color:', color, 'isPlayerTurn:', isPlayerTurn());
+        if (!isPlayerTurn()) {
+            console.log('[takeTwoSame] Not player turn, returning');
+            return;
+        }
+
         var result = Splendor.Rules.takeTwoSame(color);
+        console.log('[takeTwoSame] Rules result:', result);
         if (result.success) {
             gameState = Splendor.Rules.getState();
             Splendor.UI.renderGame(gameState);
+            console.log('[takeTwoSame] Success, checking gem limit');
             checkGemLimitAndContinue();
         } else {
             Splendor.UI.showToast(result.message);
+            console.log('[takeTwoSame] Failed:', result.message);
         }
     }
 
