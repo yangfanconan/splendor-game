@@ -267,8 +267,21 @@ input:checked + .slider:before { transform: translateX(24px); }
     border-radius: 10px;
     cursor: pointer;
     transition: var(--transition);
+    position: relative;
 }
-.gem-slot:hover { transform: scale(1.02); }
+.gem-slot:hover { 
+    transform: scale(1.05);
+    background: var(--bg-secondary);
+}
+.gem-slot.selecting {
+    animation: gemPulse 1s infinite;
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 15px var(--accent);
+}
+@keyframes gemPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+}
 .gem {
     width: var(--gem-size);
     height: var(--gem-size);
@@ -707,12 +720,16 @@ input:checked + .slider:before { transform: translateX(24px); }
     position: fixed;
     top: 50%; left: 50%;
     transform: translate(-50%, -50%);
-    background: var(--bg-card);
-    padding: 20px 40px;
-    border-radius: 10px;
-    box-shadow: var(--shadow);
-    z-index: 200;
+    background: rgba(0,0,0,0.95);
+    color: #fff;
+    padding: 25px 50px;
+    border-radius: 15px;
+    font-size: 18px;
+    font-weight: bold;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    z-index: 1000;
     animation: fadeIn 0.3s;
+    border: 2px solid var(--accent);
 }
 .toast.hidden { display: none; }
 @keyframes fadeIn {

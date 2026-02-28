@@ -559,13 +559,26 @@ Splendor.Game = (function() {
     function takeTwoSameMode() {
         if (!isPlayerTurn()) return;
         takeTwoSameActive = !takeTwoSameActive;
-        Splendor.UI.showToast(takeTwoSameActive ? '点击宝石选择颜色' : '取消');
+        
+        // 添加/移除宝石槽的高亮效果
+        document.querySelectorAll('.gem-slot').forEach(function(slot) {
+            slot.classList.toggle('selecting', takeTwoSameActive);
+        });
+        
+        Splendor.UI.showToast(takeTwoSameActive ? 
+            '💎 点击宝石拿取 2 个' : '取消');
     }
 
     function selectGemForTwoSame(color) {
         if (!takeTwoSameActive) return;
+        
         takeTwoSame(color);
         takeTwoSameActive = false;
+        
+        // 移除宝石槽的高亮效果
+        document.querySelectorAll('.gem-slot').forEach(function(slot) {
+            slot.classList.remove('selecting');
+        });
     }
 
     function takeTwoSame(color) {
