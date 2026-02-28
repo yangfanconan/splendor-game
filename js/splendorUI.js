@@ -74,6 +74,16 @@ Splendor.UI = (function() {
             if (Splendor.Game) Splendor.Game.returnGemsMode();
         };
 
+        // 宝石槽点击事件（用于拿 2 个相同）
+        document.querySelectorAll('.gem-slot').forEach(function(slot) {
+            slot.onclick = function() {
+                var color = this.getAttribute('data-gem');
+                if (Splendor.Game && Splendor.Game.takeTwoSameActive) {
+                    Splendor.Game.selectGemForTwoSame(color);
+                }
+            };
+        });
+
         document.getElementById('btnEndTurn').onclick = function() {
             if (Splendor.Game) Splendor.Game.endTurn();
         };
@@ -202,30 +212,10 @@ Splendor.UI = (function() {
         ['red', 'blue', 'green', 'white', 'black'].forEach(function(color) {
             var el = document.getElementById('gem' + color.charAt(0).toUpperCase() + color.slice(1));
             if (el) el.textContent = gemBank[color];
-            
-            // 添加宝石点击事件
-            var slotEl = document.querySelector('.gem-slot[data-gem="' + color + '"]');
-            if (slotEl) {
-                slotEl.onclick = function() {
-                    if (Splendor.Game && takeTwoSameActive) {
-                        Splendor.Game.selectGemForTwoSame(color);
-                    }
-                };
-            }
         });
         
         var goldEl = document.getElementById('gemGold');
         if (goldEl) goldEl.textContent = goldCount;
-        
-        // 添加黄金点击事件
-        var goldSlotEl = document.querySelector('.gem-slot[data-gem="gold"]');
-        if (goldSlotEl) {
-            goldSlotEl.onclick = function() {
-                if (Splendor.Game && takeTwoSameActive) {
-                    Splendor.Game.selectGemForTwoSame('gold');
-                }
-            };
-        }
     }
 
     function renderNobles(nobles) {
