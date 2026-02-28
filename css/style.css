@@ -481,8 +481,9 @@ input:checked + .slider:before { transform: translateX(24px); }
     display: flex;
     gap: 8px;
     overflow-x: auto;
-    padding: 5px;
+    padding: 10px 5px;
     height: calc(100% - 40px);
+    overflow: visible;
 }
 .dev-card {
     width: var(--card-w);
@@ -499,10 +500,11 @@ input:checked + .slider:before { transform: translateX(24px); }
     border: 2px solid transparent;
     box-shadow: 0 4px 15px rgba(0,0,0,0.3);
 }
-.dev-card:hover { 
+.dev-card:hover {
     transform: translateY(-8px);
     border-color: var(--accent);
     box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+    z-index: 50;
 }
 .dev-card.reserved { border: 2px dashed var(--gold); }
 .dev-card.tier-1 { 
@@ -524,21 +526,24 @@ input:checked + .slider:before { transform: translateX(24px); }
     position: absolute;
     bottom: 100%;
     left: 50%;
-    transform: translateX(-50%);
+    transform: translateX(-50%) translateY(-5px);
     background: rgba(0,0,0,0.95);
     color: #fff;
     padding: 10px 15px;
     border-radius: 8px;
     font-size: 12px;
-    white-space: nowrap;
-    z-index: 100;
+    white-space: pre-wrap;
+    max-width: 250px;
+    z-index: 1000;
     box-shadow: 0 4px 20px rgba(0,0,0,0.5);
     opacity: 0;
-    transition: opacity 0.3s;
+    transition: all 0.2s;
+    pointer-events: none;
 }
 .dev-card:hover .tooltip {
     visibility: visible;
     opacity: 1;
+    transform: translateX(-50%) translateY(0);
 }
 
 .card-header {
